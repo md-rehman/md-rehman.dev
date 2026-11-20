@@ -6,6 +6,7 @@ import { FEATURE_FLAGS } from "../config/features";
 import { PointerLight } from "../effects/PointerLight";
 import { HeartbeatRipple } from "../effects/HeartbeatRipple";
 import { RaindropRipples } from "../effects/RaindropRipples";
+import { SearchLight } from "../effects/SearchLight";
 import styles from "./BackgroundCanvas.module.css";
 
 export function BackgroundCanvas() {
@@ -24,6 +25,10 @@ export function BackgroundCanvas() {
   const showRaindropRipple = isRandomizeEnabled
     ? activeRandomEffect === "RAINDROP_RIPPLE"
     : FEATURE_FLAGS.ENABLE_RAINDROP_RIPPLE;
+
+  const showSearchLight = isRandomizeEnabled
+    ? activeRandomEffect === "SEARCH_LIGHT"
+    : FEATURE_FLAGS.ENABLE_SEARCH_LIGHT;
 
   const getPatternClass = () => {
     switch (pattern) {
@@ -94,6 +99,13 @@ export function BackgroundCanvas() {
       {showRaindropRipple && (
         <div className={`${styles.lightMaskContainer} ${getPatternStrokeMaskClass()}`} suppressHydrationWarning>
           <RaindropRipples />
+        </div>
+      )}
+
+      {/* Wandering Search Light illuminating pattern wireframe strokes (z-index: 2) */}
+      {showSearchLight && (
+        <div className={`${styles.lightMaskContainer} ${getPatternStrokeMaskClass()}`} suppressHydrationWarning>
+          <SearchLight />
         </div>
       )}
     </div>

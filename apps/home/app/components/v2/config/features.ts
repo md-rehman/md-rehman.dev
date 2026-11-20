@@ -31,7 +31,13 @@ export const FEATURE_FLAGS = {
    * Enables random raindrop ripples falling across the screen and illuminating pattern wireframes.
    * Set to `false` to disable.
    */
-  ENABLE_RAINDROP_RIPPLE: true,
+  ENABLE_RAINDROP_RIPPLE: false,
+
+  /**
+   * Enables wandering ambient search light beams traversing across the screen and illuminating pattern wireframes.
+   * Set to `false` to disable.
+   */
+  ENABLE_SEARCH_LIGHT: true,
 
   /**
    * Enables the Glass & Canvas Inspector floating button launcher in the Navbar.
@@ -120,4 +126,41 @@ export const POINTER_LIGHT_CONFIG = {
    */
   THICKNESS_PX: 18,
 } as const;
+
+/**
+ * Easily customizable configuration for Search Light Effect
+ */
+export const SEARCH_LIGHT_CONFIG = {
+  /**
+   * Concurrency range [min, max] of active search lights wandering on screen.
+   * - [2, 5]: balanced ambient wandering beams (Default)
+   * - [1, 3]: subtle, minimal spotlights
+   * - [4, 7]: dense, atmospheric laser search party
+   */
+  COUNT_RANGE: [2, 5] as const,
+
+  /**
+   * Diameter size range in pixels [min, max].
+   * Each search light randomly picks its diameter within this range.
+   * - [200, 320]: tight, focused beams
+   * - [280, 420]: prominent, atmospheric spotlights (Default)
+   * - [400, 600]: expansive ambient soft glows
+   */
+  SIZE_RANGE_PX: [25, 75] as const,
+
+  /**
+   * Duration range in seconds [min, max] for a search light to traverse from
+   * its entry edge across the screen and off the opposite edge.
+   * - [10, 18]: brisk, swift sweeps
+   * - [16, 26]: smooth, natural wandering drift (Default)
+   * - [25, 40]: slow, hypnotic ethereal gliding
+   */
+  DURATION_RANGE_SEC: [16, 26] as const,
+
+  /**
+   * Blur filter radius in pixels applied to the search light radial gradient.
+   */
+  BLUR_RADIUS_PX: 15,
+} as const;
+
 
