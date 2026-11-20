@@ -19,11 +19,9 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(
-    500px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    color-mix(in srgb, var(--color-accent) 14%, transparent),
-    transparent 50%
-  );
+  background: radial-gradient(500px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+      color-mix(in srgb, var(--color-accent) 14%, transparent),
+      transparent 50%);
   opacity: 0;
   transition: opacity 300ms ease;
   pointer-events: none;
@@ -41,17 +39,25 @@
 }
 
 /* Bento Featured Flagship Card (2 Columns on Desktop & Tablet) */
+.cardFeatured .imageWrapper {
+  aspect-ratio: 1 / 1;
+}
+
+.cardFeatured .image {
+  object-fit: contain;
+  width: 100%;
+  height: 100%;
+}
+
 @media (min-width: 769px) {
   .cardFeatured {
     grid-column: span 2;
     display: grid;
     grid-template-columns: 1.15fr 1fr;
-    border-color: rgba(var(--color-accent-rgb, 10, 132, 255), 0.3);
-    background: linear-gradient(
-      135deg,
-      rgba(var(--glass-bg-rgb, 20, 20, 25), 0.85) 0%,
-      rgba(var(--color-accent-rgb, 10, 132, 255), 0.05) 100%
-    );
+    border-color: color-mix(in srgb, var(--color-accent) 30%, transparent);
+    background: linear-gradient(135deg,
+        rgba(var(--glass-bg-rgb, 20, 20, 25), 0.85) 0%,
+        color-mix(in srgb, var(--color-accent) 6%, transparent) 100%);
   }
 
   .cardFeatured .imageWrapper {
@@ -62,7 +68,7 @@
   }
 
   .cardFeatured .image {
-    object-fit: cover;
+    object-fit: contain;
     width: 100%;
     height: 100%;
   }
@@ -90,7 +96,7 @@
 }
 
 .mobileWrapper {
-  background: radial-gradient(circle at center, rgba(30, 41, 59, 0.5) 0%, rgba(10, 15, 25, 0.8) 100%);
+  background: radial-gradient(circle at center, color-mix(in srgb, var(--color-accent) 15%, transparent) 0%, rgba(10, 15, 25, 0.8) 100%);
   padding: 14px 20px;
 }
 
@@ -238,11 +244,9 @@
   letter-spacing: 0.05em;
   padding: 3px 8px;
   border-radius: var(--radius-sm, 6px);
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--color-accent) 20%, transparent) 0%,
-    color-mix(in srgb, var(--color-accent-secondary) 20%, transparent) 100%
-  );
+  background: linear-gradient(135deg,
+      color-mix(in srgb, var(--color-accent) 20%, transparent) 0%,
+      color-mix(in srgb, var(--color-accent-secondary) 20%, transparent) 100%);
   border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
   color: var(--color-accent);
 }
@@ -260,8 +264,8 @@
   font-weight: 600;
   padding: 3px 8px;
   border-radius: var(--radius-sm, 6px);
-  background: rgba(var(--color-accent-rgb, 10, 132, 255), 0.08);
-  border: 1px solid rgba(var(--color-accent-rgb, 10, 132, 255), 0.2);
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 22%, transparent);
   color: var(--color-accent);
   letter-spacing: 0.01em;
   backdrop-filter: blur(8px);
