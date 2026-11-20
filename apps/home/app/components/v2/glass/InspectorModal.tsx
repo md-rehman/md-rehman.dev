@@ -59,7 +59,7 @@ export function InspectorModal() {
                     padding: "8px 12px",
                     borderRadius: "var(--radius-sm, 8px)",
                     background: isActive
-                      ? "rgba(var(--color-accent-rgb, 10, 132, 255), 0.15)"
+                      ? "color-mix(in srgb, var(--color-accent) 15%, transparent)"
                       : "var(--color-surface)",
                     border: isActive
                       ? "1px solid var(--color-accent)"
