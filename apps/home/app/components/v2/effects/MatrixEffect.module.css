@@ -1,0 +1,20 @@
+/* ══════════════════════════════════════════════════════════════
+   MATRIX DIGITAL RAIN EFFECT
+   Seed-driven falling Katakana & code glyph streams with gradient
+   trails masked strictly through the background pattern wireframe.
+   ══════════════════════════════════════════════════════════════ */
+
+.matrixCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .matrixCanvas {
+    display: none !important;
+  }
+}

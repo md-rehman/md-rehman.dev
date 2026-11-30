@@ -7,6 +7,7 @@ import { PointerLight } from "../effects/PointerLight";
 import { HeartbeatRipple } from "../effects/HeartbeatRipple";
 import { RaindropRipples } from "../effects/RaindropRipples";
 import { SearchLight } from "../effects/SearchLight";
+import { MatrixEffect } from "../effects/MatrixEffect";
 import styles from "./BackgroundCanvas.module.css";
 
 export function BackgroundCanvas() {
@@ -29,6 +30,10 @@ export function BackgroundCanvas() {
   const showSearchLight = isRandomizeEnabled
     ? activeRandomEffect === "SEARCH_LIGHT"
     : FEATURE_FLAGS.ENABLE_SEARCH_LIGHT;
+
+  const showMatrix = isRandomizeEnabled
+    ? activeRandomEffect === "MATRIX"
+    : FEATURE_FLAGS.ENABLE_MATRIX;
 
   const getPatternClass = () => {
     switch (pattern) {
@@ -106,6 +111,13 @@ export function BackgroundCanvas() {
       {showSearchLight && (
         <div className={`${styles.lightMaskContainer} ${getPatternStrokeMaskClass()}`} suppressHydrationWarning>
           <SearchLight />
+        </div>
+      )}
+
+      {/* Matrix Digital Rain illuminating pattern wireframe strokes (z-index: 2) */}
+      {showMatrix && (
+        <div className={`${styles.lightMaskContainer} ${getPatternStrokeMaskClass()}`} suppressHydrationWarning>
+          <MatrixEffect />
         </div>
       )}
     </div>

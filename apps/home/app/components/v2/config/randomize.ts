@@ -30,13 +30,15 @@ export type EffectType =
   | "POINTER_LIGHT"
   | "HEARTBEAT_RIPPLE"
   | "RAINDROP_RIPPLE"
-  | "SEARCH_LIGHT";
+  | "SEARCH_LIGHT"
+  | "MATRIX";
 
 export const RANDOMIZABLE_EFFECTS: EffectType[] = [
   "POINTER_LIGHT",
   "HEARTBEAT_RIPPLE",
   "RAINDROP_RIPPLE",
   "SEARCH_LIGHT",
+  "MATRIX",
 ];
 
 export const RANDOMIZE_STORAGE_KEY = "v2-randomize-experience";
