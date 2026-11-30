@@ -27,6 +27,19 @@ const HOME_NAV_ITEMS = [
 ];
 
 const MOBILE_FAB_MEDIA_QUERY = "(max-width: 640px)";
+const PEEK_DURATION_MS = 2800;
+
+function createShuffledIndices(count: number, lastIndex: number | null): number[] {
+  const indices = Array.from({ length: count }, (_, idx) => idx);
+  for (let i = indices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indices[i], indices[j]] = [indices[j]!, indices[i]!];
+  }
+  if (lastIndex !== null && indices.length > 1 && indices[indices.length - 1] === lastIndex) {
+    [indices[0], indices[indices.length - 1]] = [indices[indices.length - 1]!, indices[0]!];
+  }
+  return indices;
+}
 
 function subscribeMobile(callback: () => void) {
   if (typeof window === "undefined") return () => {};
@@ -69,9 +82,13 @@ export function GlassNavbar() {
   const isMobile = useSyncExternalStore(subscribeMobile, getMobileSnapshot, getServerMobileSnapshot);
   const [isPulsing, setIsPulsing] = useState(false);
   const [isFabOpen, setIsFabOpen] = useState(false);
+  const [peekingIndex, setPeekingIndex] = useState<number | null>(null);
   const fabRef = useRef<HTMLDivElement>(null);
+  const shuffleBagRef = useRef<number[]>([]);
+  const lastPeekIndexRef = useRef<number | null>(null);
 
   const effectiveFabOpen = isMobile && isFabOpen;
+  const activePeekIndex = isMobile && !effectiveFabOpen ? peekingIndex : null;
 
   // Close mobile FAB stack when tapping/clicking outside or pressing Escape
   useEffect(() => {
@@ -96,6 +113,56 @@ export function GlassNavbar() {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [effectiveFabOpen]);
+
+  // Mobile attention-grabbing peek-and-look-around animation (1 icon at a time)
+  useEffect(() => {
+    if (!isMobile || effectiveFabOpen) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    let waitTimer: NodeJS.Timeout | null = null;
+    let endTimer: NodeJS.Timeout | null = null;
+    let isMounted = true;
+
+    const scheduleNextPeek = (isInitial: boolean) => {
+      const delay = isInitial
+        ? Math.round(2000 + Math.random() * 1500)
+        : Math.round(4000 + Math.random() * 3000);
+
+      waitTimer = setTimeout(() => {
+        if (!isMounted) return;
+
+        if (shuffleBagRef.current.length === 0) {
+          shuffleBagRef.current = createShuffledIndices(
+            HOME_NAV_ITEMS.length,
+            lastPeekIndexRef.current
+          );
+        }
+
+        const nextIdx = shuffleBagRef.current.pop() ?? 0;
+        lastPeekIndexRef.current = nextIdx;
+        setPeekingIndex(nextIdx);
+
+        endTimer = setTimeout(() => {
+          if (!isMounted) return;
+          setPeekingIndex(null);
+          scheduleNextPeek(false);
+        }, PEEK_DURATION_MS);
+      }, delay);
+    };
+
+    scheduleNextPeek(true);
+
+    return () => {
+      isMounted = false;
+      if (waitTimer) clearTimeout(waitTimer);
+      if (endTimer) clearTimeout(endTimer);
+    };
+  }, [isMobile, effectiveFabOpen]);
 
   // Attention-grabbing pulse when Randomize is in OFF state
   useEffect(() => {
@@ -138,6 +205,7 @@ export function GlassNavbar() {
 
   const handleFabPointerEnter = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isMobile || e.pointerType !== "mouse") return;
+    setPeekingIndex(null);
     setIsFabOpen(true);
   };
 
@@ -149,6 +217,7 @@ export function GlassNavbar() {
   const handleBrandClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (!isMobile) return;
     e.preventDefault();
+    setPeekingIndex(null);
     setIsFabOpen((prev) => !prev);
   };
 
@@ -188,16 +257,17 @@ export function GlassNavbar() {
           >
             {HOME_NAV_ITEMS.map((item, index) => {
               const Icon = item.icon;
-              const isCollapsedMobile = isMobile && !effectiveFabOpen;
+              const isPeeking = activePeekIndex === index;
+              const isCollapsedHidden = isMobile && !effectiveFabOpen && !isPeeking;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={styles.navButton}
+                  className={`${styles.navButton} ${isPeeking ? styles.peekingItem : ""}`}
                   title={item.label}
                   aria-label={item.label}
-                  tabIndex={isCollapsedMobile ? -1 : undefined}
-                  aria-hidden={isCollapsedMobile || undefined}
+                  tabIndex={isCollapsedHidden ? -1 : undefined}
+                  aria-hidden={isCollapsedHidden || undefined}
                   style={
                     {
                       "--item-index": index,
@@ -205,7 +275,10 @@ export function GlassNavbar() {
                     } as React.CSSProperties
                   }
                   onClick={() => {
-                    if (isMobile) setIsFabOpen(false);
+                    if (isMobile) {
+                      setPeekingIndex(null);
+                      setIsFabOpen(false);
+                    }
                   }}
                 >
                   <Icon size={16} />

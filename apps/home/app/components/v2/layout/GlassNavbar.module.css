@@ -261,7 +261,20 @@
     transition: opacity 140ms ease;
   }
 
+  .navButton.peekingItem {
+    z-index: 6;
+    pointer-events: auto;
+    border-color: color-mix(in srgb, var(--color-accent) 48%, var(--glass-border));
+    box-shadow: var(--glass-shadow), 0 4px 16px color-mix(in srgb, var(--color-accent) 26%, transparent);
+    animation: mobilePeekLookAround 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .navButton.peekingItem svg {
+    animation: mobilePeekIconReveal 2.8s ease forwards;
+  }
+
   .fabOpen .navButton {
+    animation: none;
     transform: translate3d(0, calc((var(--item-index, 0) + 1) * 48px), 0) scale(1);
     opacity: 1;
     pointer-events: auto;
@@ -277,6 +290,7 @@
   }
 
   .fabOpen .navButton svg {
+    animation: none;
     opacity: 1;
     transition: opacity 180ms ease;
     transition-delay: calc(var(--item-index, 0) * 35ms + 30ms);
@@ -294,11 +308,73 @@
   }
 }
 
+@keyframes mobilePeekLookAround {
+  0% {
+    transform: translate3d(0, calc((var(--item-index, 0) + 1) * 5px), 0)
+      rotate(0deg) scale(calc(1 - (var(--item-index, 0) + 1) * 0.055));
+    opacity: calc(0.96 - var(--item-index, 0) * 0.1);
+  }
+  16% {
+    transform: translate3d(0, 32px, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  32% {
+    transform: translate3d(-4px, 32px, 0) rotate(-12deg) scale(1.04);
+    opacity: 1;
+  }
+  44% {
+    transform: translate3d(-3px, 33px, 0) rotate(-10deg) scale(1.04);
+    opacity: 1;
+  }
+  60% {
+    transform: translate3d(4px, 32px, 0) rotate(12deg) scale(1.04);
+    opacity: 1;
+  }
+  72% {
+    transform: translate3d(3px, 33px, 0) rotate(10deg) scale(1.04);
+    opacity: 1;
+  }
+  84% {
+    transform: translate3d(0, 32px, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, calc((var(--item-index, 0) + 1) * 5px), 0)
+      rotate(0deg) scale(calc(1 - (var(--item-index, 0) + 1) * 0.055));
+    opacity: calc(0.96 - var(--item-index, 0) * 0.1);
+  }
+}
+
+@keyframes mobilePeekIconReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1);
+    color: var(--color-accent);
+  }
+  84% {
+    opacity: 1;
+    transform: scale(1);
+    color: var(--color-accent);
+  }
+  96%,
+  100% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
 @media (max-width: 640px) and (prefers-reduced-motion: reduce) {
   .navButton,
+  .navButton.peekingItem,
   .fabOpen .navButton,
   .navButton svg,
+  .navButton.peekingItem svg,
   .fabOpen .navButton svg {
+    animation: none !important;
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
   }
