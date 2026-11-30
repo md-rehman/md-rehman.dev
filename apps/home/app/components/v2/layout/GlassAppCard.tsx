@@ -95,10 +95,12 @@ export function GlassAppCard({
           <Image
             src={imageSrc}
             alt={`${name} app preview`}
-            width={featured ? 600 : 400}
-            height={featured ? 360 : 260}
+            width={featured ? 1200 : 800}
+            height={featured ? 675 : 450}
             className={styles.image}
             priority={priority}
+            quality={95}
+            unoptimized={imageSrc.endsWith(".svg")}
           />
         </div>
 

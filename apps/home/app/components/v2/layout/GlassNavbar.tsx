@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useSyncExternalStore, useState, useEffect } from "react";
+import React, { useSyncExternalStore, useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import styles from "./GlassNavbar.module.css";
@@ -26,6 +26,37 @@ const HOME_NAV_ITEMS = [
   { href: "/planner", label: "Planner", icon: PlannerIcon },
 ];
 
+const MOBILE_FAB_MEDIA_QUERY = "(max-width: 640px)";
+const PEEK_DURATION_MS = 2800;
+
+function createShuffledIndices(count: number, lastIndex: number | null): number[] {
+  const indices = Array.from({ length: count }, (_, idx) => idx);
+  for (let i = indices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indices[i], indices[j]] = [indices[j]!, indices[i]!];
+  }
+  if (lastIndex !== null && indices.length > 1 && indices[indices.length - 1] === lastIndex) {
+    [indices[0], indices[indices.length - 1]] = [indices[indices.length - 1]!, indices[0]!];
+  }
+  return indices;
+}
+
+function subscribeMobile(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
+  const mql = window.matchMedia(MOBILE_FAB_MEDIA_QUERY);
+  mql.addEventListener("change", callback);
+  return () => mql.removeEventListener("change", callback);
+}
+
+function getMobileSnapshot(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia(MOBILE_FAB_MEDIA_QUERY).matches;
+}
+
+function getServerMobileSnapshot(): boolean {
+  return false;
+}
+
 function subscribeTheme(callback: () => void) {
   if (typeof window === "undefined") return () => { };
   const observer = new MutationObserver(callback);
@@ -48,7 +79,90 @@ function getServerThemeSnapshot(): boolean {
 export function GlassNavbar() {
   const { toggleModal, isRandomizeEnabled, toggleRandomize } = useUIPreferences();
   const isDark = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerThemeSnapshot);
+  const isMobile = useSyncExternalStore(subscribeMobile, getMobileSnapshot, getServerMobileSnapshot);
   const [isPulsing, setIsPulsing] = useState(false);
+  const [isFabOpen, setIsFabOpen] = useState(false);
+  const [peekingIndex, setPeekingIndex] = useState<number | null>(null);
+  const fabRef = useRef<HTMLDivElement>(null);
+  const shuffleBagRef = useRef<number[]>([]);
+  const lastPeekIndexRef = useRef<number | null>(null);
+
+  const effectiveFabOpen = isMobile && isFabOpen;
+  const activePeekIndex = isMobile && !effectiveFabOpen ? peekingIndex : null;
+
+  // Close mobile FAB stack when tapping/clicking outside or pressing Escape
+  useEffect(() => {
+    if (!effectiveFabOpen) return;
+
+    const handlePointerDownOutside = (event: PointerEvent) => {
+      if (fabRef.current && !fabRef.current.contains(event.target as Node)) {
+        setIsFabOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsFabOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDownOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDownOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [effectiveFabOpen]);
+
+  // Mobile attention-grabbing peek-and-look-around animation (1 icon at a time)
+  useEffect(() => {
+    if (!isMobile || effectiveFabOpen) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    let waitTimer: NodeJS.Timeout | null = null;
+    let endTimer: NodeJS.Timeout | null = null;
+    let isMounted = true;
+
+    const scheduleNextPeek = (isInitial: boolean) => {
+      const delay = isInitial
+        ? Math.round(2000 + Math.random() * 1500)
+        : Math.round(4000 + Math.random() * 3000);
+
+      waitTimer = setTimeout(() => {
+        if (!isMounted) return;
+
+        if (shuffleBagRef.current.length === 0) {
+          shuffleBagRef.current = createShuffledIndices(
+            HOME_NAV_ITEMS.length,
+            lastPeekIndexRef.current
+          );
+        }
+
+        const nextIdx = shuffleBagRef.current.pop() ?? 0;
+        lastPeekIndexRef.current = nextIdx;
+        setPeekingIndex(nextIdx);
+
+        endTimer = setTimeout(() => {
+          if (!isMounted) return;
+          setPeekingIndex(null);
+          scheduleNextPeek(false);
+        }, PEEK_DURATION_MS);
+      }, delay);
+    };
+
+    scheduleNextPeek(true);
+
+    return () => {
+      isMounted = false;
+      if (waitTimer) clearTimeout(waitTimer);
+      if (endTimer) clearTimeout(endTimer);
+    };
+  }, [isMobile, effectiveFabOpen]);
 
   // Attention-grabbing pulse when Randomize is in OFF state
   useEffect(() => {
@@ -89,35 +203,91 @@ export function GlassNavbar() {
     localStorage.setItem("app-theme", nextTheme);
   };
 
+  const handleFabPointerEnter = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isMobile || e.pointerType !== "mouse") return;
+    setPeekingIndex(null);
+    setIsFabOpen(true);
+  };
+
+  const handleFabPointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isMobile || e.pointerType !== "mouse") return;
+    setIsFabOpen(false);
+  };
+
+  const handleBrandClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!isMobile) return;
+    e.preventDefault();
+    setPeekingIndex(null);
+    setIsFabOpen((prev) => !prev);
+  };
+
   return (
     <header className={styles.topbar}>
       <div className={styles.left}>
-        <Link href="/" className={styles.brandLink} title="Mohd. Rehman Baig" aria-label="Home">
-          <Image
-            src="/logo.png"
-            alt="Mohd. Rehman Baig Logo"
-            width={28}
-            height={28}
-            className={styles.brandLogo}
-            priority
-          />
-        </Link>
+        <div
+          ref={fabRef}
+          className={`${styles.mobileFabWrapper} ${effectiveFabOpen ? styles.fabOpen : ""}`}
+          style={{ "--total-items": HOME_NAV_ITEMS.length } as React.CSSProperties}
+          onPointerEnter={handleFabPointerEnter}
+          onPointerLeave={handleFabPointerLeave}
+        >
+          <Link
+            href="/"
+            className={styles.brandLink}
+            title="Mohd. Rehman Baig"
+            aria-label={isMobile ? "Toggle project menu" : "Home"}
+            aria-expanded={isMobile ? effectiveFabOpen : undefined}
+            aria-controls={isMobile ? "mobile-project-fab-menu" : undefined}
+            onClick={handleBrandClick}
+          >
+            <Image
+              src="/logo.png"
+              alt="Mohd. Rehman Baig Logo"
+              width={28}
+              height={28}
+              className={styles.brandLogo}
+              priority
+            />
+          </Link>
 
-        {HOME_NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={styles.navButton}
-              title={item.label}
-              aria-label={item.label}
-            >
-              <Icon size={16} />
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
+          <nav
+            id="mobile-project-fab-menu"
+            className={styles.navItemsGroup}
+            aria-label="Projects navigation"
+          >
+            {HOME_NAV_ITEMS.map((item, index) => {
+              const Icon = item.icon;
+              const isPeeking = activePeekIndex === index;
+              const isCollapsedHidden = isMobile && !effectiveFabOpen && !isPeeking;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`${styles.navButton} ${isPeeking ? styles.peekingItem : ""}`}
+                  title={item.label}
+                  aria-label={item.label}
+                  tabIndex={isCollapsedHidden ? -1 : undefined}
+                  aria-hidden={isCollapsedHidden || undefined}
+                  style={
+                    {
+                      "--item-index": index,
+                      "--total-items": HOME_NAV_ITEMS.length,
+                    } as React.CSSProperties
+                  }
+                  onClick={() => {
+                    if (isMobile) {
+                      setPeekingIndex(null);
+                      setIsFabOpen(false);
+                    }
+                  }}
+                >
+                  <Icon size={16} />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
       </div>
 
       <div className={styles.right}>

@@ -1,0 +1,40 @@
+/* ══════════════════════════════════════════════════════════════
+   SEARCH LIGHT EFFECT
+   Ambient wandering search lights traversing across the screen,
+   illuminating pattern wireframe stencil masks with dual-color
+   radial gradients.
+   ══════════════════════════════════════════════════════════════ */
+
+.container {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.searchLight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+  background: radial-gradient(
+    circle at center,
+    var(--light-color-center, var(--color-accent)) 0%,
+    color-mix(in srgb, var(--light-color-center, var(--color-accent)) 65%, var(--light-color-edge, var(--color-accent-secondary))) 28%,
+    var(--light-color-edge, var(--color-accent-secondary)) 56%,
+    color-mix(in srgb, var(--light-color-edge, var(--color-accent-secondary)) 25%, transparent) 76%,
+    transparent 100%
+  );
+  filter: blur(var(--light-blur, 10px));
+}
+
+/* Reduced motion sensitivity */
+@media (prefers-reduced-motion: reduce) {
+  .container {
+    display: none !important;
+  }
+}
+

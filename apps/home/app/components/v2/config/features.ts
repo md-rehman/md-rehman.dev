@@ -34,6 +34,19 @@ export const FEATURE_FLAGS = {
   ENABLE_RAINDROP_RIPPLE: true,
 
   /**
+   * Enables wandering ambient search light beams traversing across the screen and illuminating pattern wireframes.
+   * Set to `false` to disable.
+   */
+  ENABLE_SEARCH_LIGHT: false,
+
+  /**
+   * Enables Matrix digital character rain trails along the background pattern wireframes,
+   * shaded dynamically by the active color-seed gradient.
+   * Set to `false` to disable.
+   */
+  ENABLE_MATRIX: false,
+
+  /**
    * Enables the Glass & Canvas Inspector floating button launcher in the Navbar.
    * Set to `false` to hide the button from the Navbar while keeping the component and code intact.
    */
@@ -120,4 +133,93 @@ export const POINTER_LIGHT_CONFIG = {
    */
   THICKNESS_PX: 18,
 } as const;
+
+/**
+ * Easily customizable configuration for Search Light Effect
+ */
+export const SEARCH_LIGHT_CONFIG = {
+  /**
+   * Concurrency range [min, max] of active search lights wandering on screen.
+   * - [2, 5]: balanced ambient wandering beams (Default)
+   * - [1, 3]: subtle, minimal spotlights
+   * - [4, 7]: dense, atmospheric laser search party
+   */
+  COUNT_RANGE: [2, 5] as const,
+
+  /**
+   * Diameter size range in pixels [min, max].
+   * Each search light randomly picks its diameter within this range.
+   * - [200, 320]: tight, focused beams
+   * - [280, 420]: prominent, atmospheric spotlights (Default)
+   * - [400, 600]: expansive ambient soft glows
+   */
+  SIZE_RANGE_PX: [25, 75] as const,
+
+  /**
+   * Duration range in seconds [min, max] for a search light to traverse from
+   * its entry edge across the screen and off the opposite edge.
+   * - [10, 18]: brisk, swift sweeps
+   * - [16, 26]: smooth, natural wandering drift (Default)
+   * - [25, 40]: slow, hypnotic ethereal gliding
+   */
+  DURATION_RANGE_SEC: [16, 26] as const,
+
+  /**
+   * Blur filter radius in pixels applied to the search light radial gradient.
+   */
+  BLUR_RADIUS_PX: 15,
+} as const;
+
+/**
+ * Easily customizable configuration for Matrix Digital Rain Effect
+ */
+export const MATRIX_CONFIG = {
+  /**
+   * Character cell size in pixels (also sets column horizontal spacing).
+   * - 14: compact, fine code matrix
+   * - 18: crisp bold glyphs tuned for wireframe pattern visibility (Default)
+   * - 24: oversized dramatic rain symbols
+   */
+  FONT_SIZE_PX: 12,
+
+  /**
+   * Length range [min, max] in characters for each falling stream's fading trail.
+   */
+  TRAIL_LENGTH_RANGE: [12, 22] as const,
+
+  /**
+   * Fall speed range in pixels per second [min, max] randomized per column.
+   * - [55, 110]: calm, hypnotic drift
+   * - [85, 165]: classic steady Matrix digital rain (Default)
+   * - [140, 260]: brisk high-energy cascade
+   */
+  SPEED_RANGE_PX_PER_SEC: [125, 225] as const,
+
+  /**
+   * Ratio of vertical screen columns that carry active streams at once (0.0 to 1.0).
+   * - 0.35: sparse minimal streams
+   * - 0.65: balanced medium atmospheric density preserving readability (Default)
+   * - 1.0: full-width classic Matrix curtain
+   */
+  ACTIVE_STREAM_RATIO: 0.65,
+
+  /**
+   * Per-step probability (0.0 to 1.0) that a visible character mutates to a new glyph.
+   */
+  MUTATION_PROBABILITY: 0.035,
+
+  /**
+   * Luminous shadow blur radius in pixels behind falling glyphs & trail aura
+   * so narrow background wireframe lines illuminate smoothly.
+   */
+  GLOW_BLUR_PX: 12,
+
+  /**
+   * Alphabet used for falling glyphs (classic half-width Katakana + digits + symbols).
+   */
+  CHARACTERS:
+    "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789Z:・.=*+-<>",
+} as const;
+
+
 
