@@ -20,6 +20,13 @@
   z-index: 1;
 }
 
+.mobileFabWrapper,
+.navItemsGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm, 8px);
+}
+
 .left {
   justify-content: flex-start;
   pointer-events: auto;
@@ -174,5 +181,125 @@
     padding: 0;
     width: 40px;
     justify-content: center;
+  }
+}
+
+/* ── Mobile Stacked FAB Speed-Dial (<= 640px) ── */
+@media (max-width: 640px) {
+  .mobileFabWrapper {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    display: block;
+  }
+
+  /* Contiguous vertical hover bridge across 8px gaps while expanded */
+  .mobileFabWrapper.fabOpen::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 40px;
+    height: calc(40px + var(--total-items, 4) * 48px);
+    z-index: 0;
+    pointer-events: auto;
+  }
+
+  .brandLink {
+    position: relative;
+    z-index: 10;
+    background-color: color-mix(in srgb, var(--color-bg, #0f1013) 84%, var(--color-surface));
+  }
+
+  .brandLink:hover,
+  .brandLink:active {
+    transform: none;
+  }
+
+  .fabOpen .brandLink {
+    border-color: color-mix(in srgb, var(--color-accent) 55%, var(--glass-border));
+    box-shadow: var(--glass-shadow), 0 0 18px color-mix(in srgb, var(--color-accent) 28%, transparent);
+    color: var(--color-accent);
+  }
+
+  .navItemsGroup {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 40px;
+    height: 40px;
+    pointer-events: none;
+  }
+
+  .navButton {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    z-index: calc(var(--total-items, 4) - var(--item-index, 0));
+    background-color: color-mix(in srgb, var(--color-bg, #0f1013) 84%, var(--color-surface));
+    border-color: color-mix(in srgb, var(--color-accent) 26%, var(--glass-border));
+    transform: translate3d(0, calc((var(--item-index, 0) + 1) * 5px), 0)
+      scale(calc(1 - (var(--item-index, 0) + 1) * 0.055));
+    opacity: calc(0.96 - var(--item-index, 0) * 0.1);
+    pointer-events: none;
+    transition:
+      transform 280ms cubic-bezier(0.34, 1.4, 0.64, 1),
+      opacity 220ms ease,
+      background-color var(--transition-fast, 150ms ease),
+      border-color var(--transition-fast, 150ms ease),
+      color var(--transition-fast, 150ms ease);
+    transition-delay: calc((var(--total-items, 4) - 1 - var(--item-index, 0)) * 24ms);
+  }
+
+  .navButton svg {
+    opacity: 0;
+    transition: opacity 140ms ease;
+  }
+
+  .fabOpen .navButton {
+    transform: translate3d(0, calc((var(--item-index, 0) + 1) * 48px), 0) scale(1);
+    opacity: 1;
+    pointer-events: auto;
+    background-color: color-mix(in srgb, var(--color-bg, #0f1013) 80%, var(--color-surface));
+    border-color: color-mix(in srgb, var(--color-accent) 28%, var(--glass-border));
+    transition:
+      transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      opacity 200ms ease,
+      background-color var(--transition-fast, 150ms ease),
+      border-color var(--transition-fast, 150ms ease),
+      color var(--transition-fast, 150ms ease);
+    transition-delay: calc(var(--item-index, 0) * 35ms);
+  }
+
+  .fabOpen .navButton svg {
+    opacity: 1;
+    transition: opacity 180ms ease;
+    transition-delay: calc(var(--item-index, 0) * 35ms + 30ms);
+  }
+
+  .fabOpen .navButton:hover {
+    background-color: var(--color-surface-hover);
+    color: var(--color-accent);
+    border-color: color-mix(in srgb, var(--color-accent) 45%, var(--glass-border));
+    transform: translate3d(0, calc((var(--item-index, 0) + 1) * 48px - 1px), 0) scale(1.06);
+  }
+
+  .fabOpen .navButton:active {
+    transform: translate3d(0, calc((var(--item-index, 0) + 1) * 48px), 0) scale(0.96);
+  }
+}
+
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+  .navButton,
+  .fabOpen .navButton,
+  .navButton svg,
+  .fabOpen .navButton svg {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
 }
