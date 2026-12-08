@@ -11,6 +11,7 @@ export const useTvKeyHandlers = (
   buttonAudioRef: RefObject<HTMLAudioElement | null>,
   increaseVolume?: () => void,
   decreaseVolume?: () => void,
+  isInputBlocked = false,
 ) => {
   const [channelNumber, setChannelNumber] = useState<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -81,6 +82,17 @@ export const useTvKeyHandlers = (
   );
 
   const keyDownHandler: KeyboardEventHandler<HTMLDivElement> = (e: any) => {
+    const target = e.target as HTMLElement | null;
+    const isEditableTarget =
+      target?.tagName === "INPUT" ||
+      target?.tagName === "TEXTAREA" ||
+      target?.tagName === "SELECT" ||
+      target?.isContentEditable;
+
+    if (isInputBlocked || isEditableTarget) {
+      return;
+    }
+
     if (buttonAudioRef?.current) {
       buttonAudioRef.current.volume = AUDIO_VOL;
       buttonAudioRef.current.play().catch(() => {
@@ -143,6 +155,8 @@ export const useTvKeyHandlers = (
   };
 
   const keyUpHandler: KeyboardEventHandler<HTMLDivElement> = (e: any) => {
+    if (isInputBlocked) return;
+
     switch (e.key) {
       case "Control":
         if (channelNumberRef.current === null) {

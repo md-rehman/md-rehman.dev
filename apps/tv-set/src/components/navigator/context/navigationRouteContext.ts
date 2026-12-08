@@ -19,6 +19,10 @@ export interface NavigationRouteContextType {
   increaseVolume?: () => void;
   decreaseVolume?: () => void;
   isVolumeOverlayVisible?: boolean;
+  isFeedbackOpen?: boolean;
+  openFeedback?: () => void;
+  closeFeedback?: () => void;
+  toggleFeedback?: () => void;
 }
 
 /**

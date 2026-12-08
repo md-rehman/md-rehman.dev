@@ -18,6 +18,8 @@ export const TvRemoteControl: React.FC = () => {
     pendingChannelNumber,
     increaseVolume,
     decreaseVolume,
+    isFeedbackOpen,
+    toggleFeedback,
   } = useTvNavigator();
 
   const [isExpanded, setIsExpanded] = useState(false);
@@ -87,6 +89,29 @@ export const TvRemoteControl: React.FC = () => {
     }
   };
 
+  const handleHome = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.stopPropagation();
+    if (cancelDigitInput) cancelDigitInput();
+    playClickSound();
+
+    if (
+      typeof window !== "undefined" &&
+      !process.env.NEXT_PUBLIC_HOME_URL &&
+      window.location.port === "3011"
+    ) {
+      e.preventDefault();
+      window.location.assign("http://localhost:4000/");
+    }
+  };
+
+  const handleFeedback = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (cancelDigitInput) cancelDigitInput();
+    playClickSound();
+    if (toggleFeedback) toggleFeedback();
+  };
+
+  const homeHref = process.env.NEXT_PUBLIC_HOME_URL || "/";
   const isPowerOff = overlay === "off";
 
   return (
@@ -238,21 +263,58 @@ export const TvRemoteControl: React.FC = () => {
           </button>
         </div>
 
-        {/* Bottom Pill Buttons : Commenting out for now. Because of the D-Pad */}
-        {/* <div className="w-full flex items-center justify-between gap-2 px-1 mb-1">
-          <button
-            onClick={handlePrev}
-            className="flex-1 h-7 bg-neutral-200 hover:bg-white text-neutral-900 font-bold text-[10px] uppercase rounded-full shadow-sm active:scale-95 transition-all flex items-center justify-center gap-0.5"
+        {/* Bottom Utility Buttons: Home (left), 1-button gap (center), Feedback (right) */}
+        <div className="w-full grid grid-cols-3 gap-2 px-1 mb-1">
+          <a
+            href={homeHref}
+            onClick={handleHome}
+            title="Go to Home (md-rehman.dev)"
+            aria-label="Go to Home"
+            className="h-8 bg-neutral-200 hover:bg-white text-neutral-900 font-semibold rounded-md shadow-sm active:scale-95 transition-all flex items-center justify-center"
           >
-            CH -
-          </button>
+            <svg
+              className="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              strokeWidth={2.2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M3 10.5L12 3l9 7.5" />
+              <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+            </svg>
+          </a>
+
+          <div className="col-span-1" />
+
           <button
-            onClick={handleNext}
-            className="flex-1 h-7 bg-neutral-200 hover:bg-white text-neutral-900 font-bold text-[10px] uppercase rounded-full shadow-sm active:scale-95 transition-all flex items-center justify-center gap-0.5"
+            type="button"
+            onClick={handleFeedback}
+            title={isFeedbackOpen ? "Close Feedback Menu" : "Open Feedback Menu"}
+            aria-label={
+              isFeedbackOpen ? "Close Feedback Menu" : "Open Feedback Menu"
+            }
+            aria-pressed={Boolean(isFeedbackOpen)}
+            className={`h-8 font-semibold rounded-md shadow-sm active:scale-95 transition-all flex items-center justify-center cursor-pointer ${
+              isFeedbackOpen
+                ? "bg-white text-neutral-900 ring-2 ring-lime-400"
+                : "bg-neutral-200 hover:bg-white text-neutral-900"
+            }`}
           >
-            CH +
+            <svg
+              className="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              strokeWidth={2.2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
           </button>
-        </div> */}
+        </div>
       </div>
     </div>
   );

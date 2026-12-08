@@ -19,7 +19,7 @@ const subApps = [
 const isDev = process.env.NODE_ENV !== "production";
 
 const nextConfig = {
-  transpilePackages: ["@repo/shell", "@repo/ui"],
+  transpilePackages: ["@repo/backend", "@repo/shell", "@repo/ui"],
   devIndicators: {
     appIsrStatus: false,
     buildActivity: false,

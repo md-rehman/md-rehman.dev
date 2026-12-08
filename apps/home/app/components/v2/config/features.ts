@@ -51,6 +51,12 @@ export const FEATURE_FLAGS = {
    * Set to `false` to hide the button from the Navbar while keeping the component and code intact.
    */
   ENABLE_INSPECTOR_BUTTON: false,
+
+  /**
+   * Enables the bottom-right floating Feedback button and visitor experience modal.
+   * Set to `false` to hide the FAB while keeping the component intact.
+   */
+  ENABLE_FEEDBACK_FAB: true,
 } as const;
 
 /**
