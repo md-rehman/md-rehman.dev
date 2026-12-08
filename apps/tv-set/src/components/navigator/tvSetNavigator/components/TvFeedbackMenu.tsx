@@ -19,12 +19,21 @@ interface TvFeedbackMenuProps {
 }
 
 const RATING_LABELS: Record<number, string> = {
-  1: "1/5 · WEAK SIGNAL",
-  2: "2/5 · FUZZY",
-  3: "3/5 · WATCHABLE",
-  4: "4/5 · SHARP",
-  5: "5/5 · CRYSTAL CLEAR",
+  1: "Poor",
+  2: "Fair",
+  3: "Good",
+  4: "Very Good",
+  5: "Loved it!",
 };
+
+const SMPTE_BARS = [
+  "#e2e8f0",
+  "#facc15",
+  "#22d3ee",
+  "#4ade80",
+  "#e879f9",
+  "#ef4444",
+] as const;
 
 const MAX_FEEDBACK_CHARS = 5000;
 
@@ -126,7 +135,7 @@ export const TvFeedbackMenu: React.FC<TvFeedbackMenuProps> = ({
     e.preventDefault();
 
     if (rating === 0) {
-      setErrorMessage("SELECT A SIGNAL RATING (1-5 STARS).");
+      setErrorMessage("Please select a star rating.");
       return;
     }
 
@@ -169,7 +178,7 @@ export const TvFeedbackMenu: React.FC<TvFeedbackMenuProps> = ({
 
       if (!response.ok || (body && body.ok === false)) {
         setErrorMessage(
-          body?.error || "TRANSMISSION FAILED. PLEASE TRY AGAIN.",
+          body?.error || "Failed to send feedback. Please try again.",
         );
         return;
       }
@@ -179,7 +188,7 @@ export const TvFeedbackMenu: React.FC<TvFeedbackMenuProps> = ({
         handleClose();
       }, 3200);
     } catch {
-      setErrorMessage("SIGNAL LOST. CHECK CONNECTION AND RETRY.");
+      setErrorMessage("Signal lost. Check your connection and retry.");
     } finally {
       setIsSubmitting(false);
     }
@@ -192,7 +201,7 @@ export const TvFeedbackMenu: React.FC<TvFeedbackMenuProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/75 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs"
       onClick={(e) => {
         e.stopPropagation();
         handleClose();
@@ -202,52 +211,49 @@ export const TvFeedbackMenu: React.FC<TvFeedbackMenuProps> = ({
       aria-labelledby="tv-feedback-menu-title"
     >
       <div
-        className="relative w-full max-w-lg bg-neutral-950/95 border-2 border-lime-500/85 rounded-md shadow-[0_0_45px_rgba(132,204,22,0.25),inset_0_0_28px_rgba(132,204,22,0.08)] overflow-hidden text-lime-400"
+        className="relative w-full max-w-lg bg-neutral-950/95 border border-neutral-700/90 rounded-lg shadow-[0_24px_64px_rgba(0,0,0,0.85),0_0_0_1px_rgba(255,255,255,0.06)] overflow-hidden text-neutral-100"
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Thin SMPTE Broadcast Color Bar Strip */}
+        <div aria-hidden="true" className="grid grid-cols-6 h-1 w-full">
+          {SMPTE_BARS.map((color) => (
+            <div key={color} style={{ backgroundColor: color }} />
+          ))}
+        </div>
+
         {/* Subtle CRT Scanlines Overlay */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 opacity-20"
+          className="pointer-events-none absolute inset-0 z-10 opacity-[0.12]"
           style={{
             backgroundImage:
               "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, 0.85) 2px, rgba(0, 0, 0, 0.85) 3px)",
           }}
         />
 
-        {/* Retro OSD Header */}
-        <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b-2 border-lime-500/40 bg-lime-950/35">
+        {/* Retro OSD Header (no top exit button) */}
+        <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b border-neutral-800 bg-neutral-900/70">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-2.5 h-2.5 rounded-full bg-lime-400 animate-pulse shadow-[0_0_8px_#a3e635] shrink-0" />
-            <div className="min-w-0">
-              <h2
-                id="tv-feedback-menu-title"
-                className="font-silkscreen text-xs sm:text-sm tracking-wider text-lime-400 drop-shadow-[0_0_6px_rgba(163,230,53,0.55)] m-0"
-              >
-                TV MENU // FEEDBACK
-              </h2>
-              <p className="font-mono text-[11px] text-lime-500/80 m-0 truncate">
-                {channelBadge}
-              </p>
-            </div>
+            <span className="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)] shrink-0" />
+            <h2
+              id="tv-feedback-menu-title"
+              className="font-silkscreen text-xs sm:text-sm tracking-wider text-neutral-100 m-0"
+            >
+              TV MENU // FEEDBACK
+            </h2>
           </div>
 
-          <button
-            type="button"
-            onClick={handleClose}
-            aria-label="Exit Feedback Menu"
-            className="font-silkscreen text-[10px] px-2.5 py-1 border border-lime-500/55 bg-black/50 text-lime-300 hover:bg-lime-500/20 hover:border-lime-400 rounded-sm cursor-pointer transition-colors"
-          >
-            [ESC] EXIT
-          </button>
+          <span className="font-mono text-[11px] px-2.5 py-0.5 rounded bg-neutral-900 border border-neutral-700/80 text-neutral-300 truncate max-w-full">
+            {channelBadge}
+          </span>
         </div>
 
         {/* Content */}
         {isSuccess ? (
           <div className="relative z-20 px-6 py-10 flex flex-col items-center text-center gap-3">
-            <div className="w-12 h-12 rounded-sm border-2 border-lime-400 bg-lime-500/15 flex items-center justify-center shadow-[0_0_16px_rgba(132,204,22,0.35)]">
+            <div className="w-12 h-12 rounded-full border border-emerald-400/40 bg-emerald-500/10 flex items-center justify-center text-emerald-400">
               <svg
-                className="w-7 h-7 text-lime-300"
+                className="w-6 h-6"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -258,47 +264,49 @@ export const TvFeedbackMenu: React.FC<TvFeedbackMenuProps> = ({
                 <polyline points="20 6 9 17 4 12" />
               </svg>
             </div>
-            <h3 className="font-silkscreen text-base text-lime-300 tracking-wide m-0">
-              TRANSMISSION LOGGED
+            <h3 className="font-silkscreen text-base text-neutral-100 tracking-wide m-0">
+              FEEDBACK SENT
             </h3>
-            <p className="font-mono text-xs text-lime-200/80 max-w-sm m-0 leading-relaxed">
-              Thanks for tuning in! Your feedback for{" "}
-              <span className="text-lime-400 font-semibold">{channelBadge}</span>{" "}
-              has been saved.
+            <p className="font-mono text-xs text-neutral-400 max-w-sm m-0 leading-relaxed">
+              Thanks for tuning in to{" "}
+              <span className="text-neutral-200 font-semibold">
+                {channelBadge}
+              </span>
+              . Your feedback has been saved.
             </p>
             <button
               type="button"
               onClick={handleClose}
-              className="mt-2 font-silkscreen text-xs px-4 py-2 border border-lime-400 bg-lime-500/20 text-lime-300 hover:bg-lime-500/30 rounded-sm cursor-pointer transition-colors"
+              className="mt-2 font-silkscreen text-[11px] px-4 py-2 bg-neutral-100 hover:bg-white text-neutral-950 font-bold rounded-md cursor-pointer transition-colors"
             >
-              [ DONE ]
+              DONE
             </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="relative z-20">
-            <div className="p-4 sm:p-5 flex flex-col gap-4 max-h-[68vh] overflow-y-auto">
+            <div className="p-5 flex flex-col gap-5 max-h-[68vh] overflow-y-auto">
               {errorMessage && (
                 <div
                   role="alert"
-                  className="px-3 py-2 border border-red-500/70 bg-red-950/50 text-red-300 font-mono text-xs rounded-sm flex items-center gap-2"
+                  className="px-3 py-2 border border-red-500/40 bg-red-500/10 text-red-400 font-mono text-xs rounded-md flex items-center gap-2"
                 >
-                  <span className="font-silkscreen text-red-400">[ERR]</span>
+                  <span className="font-silkscreen text-[10px]">ERR</span>
                   <span>{errorMessage}</span>
                 </div>
               )}
 
               {/* 1. Star Rating (Required) */}
               <div className="flex flex-col gap-2">
-                <label className="font-silkscreen text-[11px] tracking-wide text-lime-400 flex items-center justify-between">
+                <label className="font-silkscreen text-[11px] tracking-wide text-neutral-300 flex items-center justify-between">
                   <span>
-                    SIGNAL RATING <span className="text-red-400">*</span>
+                    RATE CHANNEL <span className="text-red-400">*</span>
                   </span>
-                  <span className="font-mono text-[11px] text-lime-300/90 min-h-[16px]">
-                    {RATING_LABELS[activeRating] || "SELECT 1 - 5"}
+                  <span className="font-mono text-xs text-amber-400 min-h-[16px]">
+                    {RATING_LABELS[activeRating] || ""}
                   </span>
                 </label>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   {[1, 2, 3, 4, 5].map((star) => {
                     const isFilled = activeRating >= star;
                     return (
@@ -312,15 +320,15 @@ export const TvFeedbackMenu: React.FC<TvFeedbackMenuProps> = ({
                           if (errorMessage) setErrorMessage(null);
                         }}
                         aria-label={`${star} star${star > 1 ? "s" : ""}`}
-                        className={`p-1.5 rounded-sm border transition-all cursor-pointer active:scale-95 ${
+                        className={`p-1.5 rounded-md transition-all cursor-pointer hover:scale-110 active:scale-95 ${
                           isFilled
-                            ? "border-lime-400/80 bg-lime-500/15 text-lime-300 shadow-[0_0_12px_rgba(132,204,22,0.3)]"
-                            : "border-lime-900/70 bg-black/50 text-lime-900 hover:border-lime-600 hover:text-lime-500"
+                            ? "text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.45)]"
+                            : "text-neutral-600 hover:text-neutral-400"
                         }`}
                       >
                         <svg
-                          width="22"
-                          height="22"
+                          width="26"
+                          height="26"
                           viewBox="0 0 24 24"
                           fill={isFilled ? "currentColor" : "none"}
                           stroke="currentColor"
@@ -340,10 +348,10 @@ export const TvFeedbackMenu: React.FC<TvFeedbackMenuProps> = ({
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="tv-feedback-comments"
-                  className="font-silkscreen text-[11px] tracking-wide text-lime-400 flex items-center justify-between"
+                  className="font-silkscreen text-[11px] tracking-wide text-neutral-300 flex items-center justify-between"
                 >
-                  <span>MESSAGE LOG (OPTIONAL)</span>
-                  <span className="font-mono text-[10px] text-lime-500/80">
+                  <span>COMMENTS (OPTIONAL)</span>
+                  <span className="font-mono text-[11px] text-neutral-500">
                     {feedback.length} / {MAX_FEEDBACK_CHARS}
                   </span>
                 </label>
@@ -354,7 +362,7 @@ export const TvFeedbackMenu: React.FC<TvFeedbackMenuProps> = ({
                   maxLength={MAX_FEEDBACK_CHARS}
                   rows={4}
                   placeholder="How are the channels, visuals, or remote controls feeling?"
-                  className="w-full min-h-[96px] bg-black/75 border border-lime-500/45 focus:border-lime-400 focus:shadow-[0_0_12px_rgba(132,204,22,0.25)] font-mono text-sm text-lime-100 placeholder:text-lime-700/80 px-3 py-2.5 rounded-sm outline-none resize-y"
+                  className="w-full min-h-[96px] bg-neutral-900/90 border border-neutral-700/90 focus:border-cyan-400/80 font-mono text-sm text-neutral-100 placeholder:text-neutral-500 px-3 py-2.5 rounded-md outline-none resize-y transition-colors"
                 />
               </div>
 
@@ -362,7 +370,7 @@ export const TvFeedbackMenu: React.FC<TvFeedbackMenuProps> = ({
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="tv-feedback-email"
-                  className="font-silkscreen text-[11px] tracking-wide text-lime-400"
+                  className="font-silkscreen text-[11px] tracking-wide text-neutral-300"
                 >
                   EMAIL (OPTIONAL)
                 </label>
@@ -372,7 +380,7 @@ export const TvFeedbackMenu: React.FC<TvFeedbackMenuProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com (only if you'd like a reply)"
-                  className="w-full bg-black/75 border border-lime-500/45 focus:border-lime-400 focus:shadow-[0_0_12px_rgba(132,204,22,0.25)] font-mono text-sm text-lime-100 placeholder:text-lime-700/80 px-3 py-2 rounded-sm outline-none"
+                  className="w-full bg-neutral-900/90 border border-neutral-700/90 focus:border-cyan-400/80 font-mono text-sm text-neutral-100 placeholder:text-neutral-500 px-3 py-2 rounded-md outline-none transition-colors"
                 />
               </div>
 
@@ -389,29 +397,23 @@ export const TvFeedbackMenu: React.FC<TvFeedbackMenuProps> = ({
               />
             </div>
 
-            {/* Retro OSD Footer */}
-            <div className="px-4 py-3 border-t-2 border-lime-500/40 bg-lime-950/25 flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-[10px] text-lime-500/75">
-                META: {formatChannelCode(channelInfo.channel)} INCLUDED
-              </span>
-
-              <div className="flex items-center gap-2 ml-auto">
-                <button
-                  type="button"
-                  onClick={handleClose}
-                  disabled={isSubmitting}
-                  className="font-silkscreen text-[11px] px-3 py-1.5 border border-lime-500/45 text-lime-400 hover:bg-lime-500/15 rounded-sm cursor-pointer disabled:opacity-40 transition-colors"
-                >
-                  CANCEL
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting || rating === 0}
-                  className="font-silkscreen text-[11px] px-4 py-1.5 bg-lime-500 hover:bg-lime-400 text-neutral-950 font-bold rounded-sm shadow-[0_0_14px_rgba(132,204,22,0.4)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-                >
-                  {isSubmitting ? "SENDING..." : "SUBMIT >"}
-                </button>
-              </div>
+            {/* Footer (clean Cancel + Submit) */}
+            <div className="px-5 py-3.5 border-t border-neutral-800 bg-neutral-900/50 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={handleClose}
+                disabled={isSubmitting}
+                className="font-silkscreen text-[11px] px-3.5 py-2 text-neutral-400 hover:text-neutral-100 hover:bg-neutral-800/80 rounded-md cursor-pointer disabled:opacity-40 transition-colors"
+              >
+                CANCEL
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting || rating === 0}
+                className="font-silkscreen text-[11px] px-4 py-2 bg-neutral-100 hover:bg-white text-neutral-950 font-bold rounded-md shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+              >
+                {isSubmitting ? "SENDING..." : "SUBMIT"}
+              </button>
             </div>
           </form>
         )}
