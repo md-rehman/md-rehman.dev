@@ -16,7 +16,7 @@ export const OPTIONS = optionsWithCors;
 async function parsePayload(
   request: Request,
   app: string,
-): Promise<AddFeedbackInput> {
+): Promise<{ payload: AddFeedbackInput; honeypot: string | null }> {
   const contentType = request.headers.get("content-type")?.toLowerCase() ?? "";
 
   if (
@@ -24,7 +24,11 @@ async function parsePayload(
     contentType.includes("application/x-www-form-urlencoded")
   ) {
     const formData = await request.formData();
-    return parseFeedbackFormData(formData, app);
+    const rawHp = formData.get("_hp");
+    return {
+      payload: parseFeedbackFormData(formData, app),
+      honeypot: typeof rawHp === "string" ? rawHp : null,
+    };
   }
 
   let body: unknown;
@@ -38,9 +42,13 @@ async function parsePayload(
     throw new FeedbackValidationError("Request body must be a JSON object.");
   }
 
+  const record = body as Record<string, unknown>;
   return {
-    ...(body as Omit<AddFeedbackInput, "app">),
-    app,
+    payload: {
+      ...(record as Omit<AddFeedbackInput, "app">),
+      app,
+    },
+    honeypot: typeof record._hp === "string" ? record._hp : null,
   };
 }
 
@@ -50,7 +58,12 @@ export async function POST(
 ) {
   try {
     const { app } = await context.params;
-    const payload = await parsePayload(request, app);
+    const { payload, honeypot } = await parsePayload(request, app);
+
+    if (honeypot && honeypot.trim().length > 0) {
+      return jsonWithCors({ ok: true, data: null }, 200);
+    }
+
     const clientIp = extractClientIp(request.headers);
     const data = await addFeedback(payload, { clientIp });
 
