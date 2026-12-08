@@ -18,6 +18,8 @@ export const TvRemoteControl: React.FC = () => {
     pendingChannelNumber,
     increaseVolume,
     decreaseVolume,
+    isFeedbackOpen,
+    toggleFeedback,
   } = useTvNavigator();
 
   const [isExpanded, setIsExpanded] = useState(false);
@@ -87,6 +89,29 @@ export const TvRemoteControl: React.FC = () => {
     }
   };
 
+  const handleHome = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.stopPropagation();
+    if (cancelDigitInput) cancelDigitInput();
+    playClickSound();
+
+    if (
+      typeof window !== "undefined" &&
+      !process.env.NEXT_PUBLIC_HOME_URL &&
+      window.location.port === "3011"
+    ) {
+      e.preventDefault();
+      window.location.assign("http://localhost:4000/");
+    }
+  };
+
+  const handleFeedback = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (cancelDigitInput) cancelDigitInput();
+    playClickSound();
+    if (toggleFeedback) toggleFeedback();
+  };
+
+  const homeHref = process.env.NEXT_PUBLIC_HOME_URL || "/";
   const isPowerOff = overlay === "off";
 
   return (
@@ -238,21 +263,56 @@ export const TvRemoteControl: React.FC = () => {
           </button>
         </div>
 
-        {/* Bottom Pill Buttons : Commenting out for now. Because of the D-Pad */}
-        {/* <div className="w-full flex items-center justify-between gap-2 px-1 mb-1">
-          <button
-            onClick={handlePrev}
-            className="flex-1 h-7 bg-neutral-200 hover:bg-white text-neutral-900 font-bold text-[10px] uppercase rounded-full shadow-sm active:scale-95 transition-all flex items-center justify-center gap-0.5"
+        {/* Bottom Utility Buttons: Home (left) & Feedback (right) */}
+        <div className="w-full flex items-center justify-between gap-2 px-1 mb-1">
+          <a
+            href={homeHref}
+            onClick={handleHome}
+            title="Go to Home (md-rehman.dev)"
+            aria-label="Go to Home"
+            className="flex-1 h-8 px-1.5 bg-neutral-700/90 hover:bg-neutral-600 text-neutral-100 border border-neutral-600/80 font-bold text-[9px] tracking-tight uppercase rounded-full shadow-sm active:scale-95 transition-all flex items-center justify-center gap-1"
           >
-            CH -
-          </button>
+            <svg
+              className="w-3 h-3 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              strokeWidth={2.2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M3 10.5L12 3l9 7.5" />
+              <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+            </svg>
+            <span>Home</span>
+          </a>
+
           <button
-            onClick={handleNext}
-            className="flex-1 h-7 bg-neutral-200 hover:bg-white text-neutral-900 font-bold text-[10px] uppercase rounded-full shadow-sm active:scale-95 transition-all flex items-center justify-center gap-0.5"
+            type="button"
+            onClick={handleFeedback}
+            title={isFeedbackOpen ? "Close Feedback Menu" : "Open Feedback Menu"}
+            aria-label={isFeedbackOpen ? "Close Feedback Menu" : "Open Feedback Menu"}
+            aria-pressed={Boolean(isFeedbackOpen)}
+            className={`flex-1 h-8 px-1.5 font-bold text-[9px] tracking-tight uppercase rounded-full border shadow-sm active:scale-95 transition-all flex items-center justify-center gap-1 cursor-pointer ${
+              isFeedbackOpen
+                ? "bg-lime-500/20 border-lime-400 text-lime-300 shadow-[0_0_10px_rgba(163,230,53,0.35)]"
+                : "bg-neutral-700/90 hover:bg-neutral-600 text-neutral-100 border-neutral-600/80 hover:border-lime-400/60"
+            }`}
           >
-            CH +
+            <svg
+              className="w-3 h-3 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              strokeWidth={2.2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+            <span>Feedback</span>
           </button>
-        </div> */}
+        </div>
       </div>
     </div>
   );

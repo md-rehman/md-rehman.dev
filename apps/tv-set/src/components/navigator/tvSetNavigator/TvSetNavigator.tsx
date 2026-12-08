@@ -18,6 +18,7 @@ import { OffOverlay } from "./components/OffOverlay";
 import { InfoOverlay } from "./components/InfoOverlay";
 import { VolumeOverlay } from "./components/VolumeOverlay";
 import { TvRemoteControl } from "./components/TvRemoteControl";
+import { TvFeedbackMenu } from "./components/TvFeedbackMenu";
 
 const AUDIO_VOL = 0.1;
 const START_CHANNEL = 0;
@@ -31,8 +32,10 @@ export const TvSetNavigator: React.FC<any> = ({
 }) => {
   const mainRef = useRef<HTMLDivElement>(null);
   const buttonAudioRef = useRef<HTMLAudioElement>(null);
+  const pendingFeedbackOpenRef = useRef<boolean>(false);
   const [globalTouchDetection, setGlobalTouchDetection] =
     useState<boolean>(true);
+  const [isFeedbackOpen, setIsFeedbackOpen] = useState<boolean>(false);
 
   const probablyTouchScreen = useMediaQuery(
     "only screen and (pointer: coarse)",
@@ -49,7 +52,11 @@ export const TvSetNavigator: React.FC<any> = ({
 
   // 2. Touch/Swipe Gestures Hook
   const { blur, touchStartHandler, touchMoveHandler, touchEndHandler } =
-    useTvSwipeHandlers(nextChannel, prevChannel, globalTouchDetection);
+    useTvSwipeHandlers(
+      nextChannel,
+      prevChannel,
+      globalTouchDetection && !isFeedbackOpen,
+    );
 
   // 3. Volume State Manager
   const { volume, isVolumeOverlayVisible, increaseVolume, decreaseVolume } =
@@ -71,6 +78,7 @@ export const TvSetNavigator: React.FC<any> = ({
     buttonAudioRef,
     increaseVolume,
     decreaseVolume,
+    isFeedbackOpen,
   );
 
   const turnOnRef = useRef<(() => void) | null>(null);
@@ -79,32 +87,39 @@ export const TvSetNavigator: React.FC<any> = ({
     turnOnRef.current = fn;
   }, []);
 
+  const turnOnTv = React.useCallback(() => {
+    if (turnOnRef.current) {
+      turnOnRef.current();
+      return;
+    }
+
+    setChannelMeta((prevState: any) => ({
+      ...prevState,
+      overlay: "noise",
+      infoOverlay: true,
+    }));
+    setTimeout(() => {
+      setChannelMeta((prevState: any) => ({
+        ...prevState,
+        overlay: config[prevState.activeChannel] ? "none" : "blueScreen",
+        infoOverlay: true,
+      }));
+    }, 600);
+    setTimeout(() => {
+      setChannelMeta((prevState: any) => ({
+        ...prevState,
+        infoOverlay: false,
+      }));
+    }, 2600);
+  }, [config, setChannelMeta]);
+
   const togglePower = () => {
     if (channelMeta.overlay === "off") {
-      if (turnOnRef.current) {
-        turnOnRef.current();
-      } else {
-        setChannelMeta((prevState: any) => ({
-          ...prevState,
-          overlay: "noise",
-          infoOverlay: true,
-        }));
-        setTimeout(() => {
-          setChannelMeta((prevState: any) => ({
-            ...prevState,
-            overlay: config[prevState.activeChannel] ? "none" : "blueScreen",
-            infoOverlay: true,
-          }));
-        }, 600);
-        setTimeout(() => {
-          setChannelMeta((prevState: any) => ({
-            ...prevState,
-            infoOverlay: false,
-          }));
-        }, 2600);
-      }
+      turnOnTv();
     } else {
       turnOnRef.current = null;
+      pendingFeedbackOpenRef.current = false;
+      setIsFeedbackOpen(false);
       setChannelMeta((prevState: any) => ({
         ...prevState,
         overlay: "off",
@@ -113,6 +128,55 @@ export const TvSetNavigator: React.FC<any> = ({
       }));
     }
   };
+
+  const openFeedback = React.useCallback(() => {
+    if (channelMeta.overlay === "off") {
+      pendingFeedbackOpenRef.current = true;
+      turnOnTv();
+      return;
+    }
+
+    if (channelMeta.overlay === "noise") {
+      pendingFeedbackOpenRef.current = true;
+      return;
+    }
+
+    setIsFeedbackOpen(true);
+  }, [channelMeta.overlay, turnOnTv]);
+
+  const closeFeedback = React.useCallback(() => {
+    pendingFeedbackOpenRef.current = false;
+    setIsFeedbackOpen(false);
+    requestAnimationFrame(() => {
+      mainRef.current?.focus();
+    });
+  }, []);
+
+  const toggleFeedback = React.useCallback(() => {
+    if (isFeedbackOpen) {
+      closeFeedback();
+    } else {
+      openFeedback();
+    }
+  }, [isFeedbackOpen, closeFeedback, openFeedback]);
+
+  // Open queued feedback modal right after the TV finishes powering on
+  useEffect(() => {
+    if (!pendingFeedbackOpenRef.current) return;
+    if (
+      channelMeta.overlay !== "none" &&
+      channelMeta.overlay !== "blueScreen"
+    ) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      pendingFeedbackOpenRef.current = false;
+      setIsFeedbackOpen(true);
+    }, 150);
+
+    return () => clearTimeout(timer);
+  }, [channelMeta.overlay]);
 
   const showInfoOverlay = () => {
     setChannelMeta((prevState: any) => ({
@@ -132,7 +196,8 @@ export const TvSetNavigator: React.FC<any> = ({
     mainRef?.current?.focus();
   }, []);
 
-  const CurrentScene = config[channelMeta.activeChannel]?.component;
+  const activeChannelConfig = config[channelMeta.activeChannel];
+  const CurrentScene = activeChannelConfig?.component;
 
   return (
     <NavigationRouteContext.Provider
@@ -153,6 +218,10 @@ export const TvSetNavigator: React.FC<any> = ({
         increaseVolume,
         decreaseVolume,
         isVolumeOverlayVisible,
+        isFeedbackOpen,
+        openFeedback,
+        closeFeedback,
+        toggleFeedback,
       }}
     >
       <main
@@ -210,6 +279,19 @@ export const TvSetNavigator: React.FC<any> = ({
           />
         )}
         <VolumeOverlay volume={volume} isVisible={isVolumeOverlayVisible} />
+        <TvFeedbackMenu
+          isOpen={isFeedbackOpen}
+          onClose={closeFeedback}
+          channelInfo={{
+            channel: channelMeta.activeChannel,
+            channelName: activeChannelConfig?.name ?? "No Service",
+            channelTitle: activeChannelConfig?.title ?? null,
+            channelDescription: activeChannelConfig?.description ?? null,
+            channelStatus: activeChannelConfig ? "active" : "no-service",
+            tvOverlay: channelMeta.overlay,
+            volume,
+          }}
+        />
         <TvRemoteControl />
         {probablyTouchScreen ? (
           <TouchToggle
