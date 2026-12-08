@@ -9,6 +9,8 @@ import { GlassAppShowcase } from "./layout/GlassAppShowcase";
 import { GlassTimeline } from "./layout/GlassTimeline";
 import { GlassFooter } from "./layout/GlassFooter";
 import { InspectorModal } from "./glass/InspectorModal";
+import { GlassFeedbackWidget } from "./feedback";
+import { FEATURE_FLAGS } from "./config/features";
 import styles from "./HomeV2.module.css";
 import "./styles/one-color-to-rule-them-all.css";
 import "./styles/glass-tokens.css";
@@ -35,6 +37,9 @@ export function HomeV2() {
 
         {/* Draggable Dockable Glass Modal */}
         <InspectorModal />
+
+        {/* Bottom-right Floating Visitor Feedback Button & Modal */}
+        {FEATURE_FLAGS.ENABLE_FEEDBACK_FAB && <GlassFeedbackWidget />}
       </div>
     </UIPreferencesProvider>
   );

@@ -12,6 +12,8 @@ import {
   type PublicFeedbackEntry,
 } from "@repo/backend";
 
+export type FeedbackActionInput = (AddFeedbackInput & { _hp?: string }) | FormData;
+
 export type FeedbackActionResult<T> =
   | { ok: true; data: T }
   | { ok: false; error: string };
@@ -20,9 +22,16 @@ export type FeedbackActionResult<T> =
  * Server Action to submit feedback for any app into the `feedback` table.
  */
 export async function addFeedbackAction(
-  input: AddFeedbackInput | FormData,
-): Promise<FeedbackActionResult<PublicFeedbackEntry>> {
+  input: FeedbackActionInput,
+): Promise<FeedbackActionResult<PublicFeedbackEntry | null>> {
   try {
+    const honeypot =
+      input instanceof FormData ? input.get("_hp") : input._hp;
+    if (typeof honeypot === "string" && honeypot.trim().length > 0) {
+      // Silently drop automated bot submissions
+      return { ok: true, data: null };
+    }
+
     const payload =
       input instanceof FormData ? parseFeedbackFormData(input) : input;
     const headerStore = await headers();
